@@ -1,0 +1,72 @@
+plugins {
+    id 'java'
+}
+
+group = 'com.dummyjson'
+version = '1.0.0'
+
+ext {
+    cucumberVersion = '7.15.0'
+    junitVersion = '5.10.2'
+    junitPlatformVersion = '1.10.2'
+    slf4jVersion = '2.0.12'
+}
+
+java {
+    // Use this so team can use different JDK installations
+    // This tells Gradle to find (or auto-download) a JDK 17 regardless of what's in JAVA_HOME
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+sourceSets {
+    main {
+        java.srcDirs = ['src/main/java']
+        resources.srcDirs = ['src/main/resources']
+    }
+    test {
+        java.srcDirs = ['src/test/java']
+        resources.srcDirs = ['src/test/resources']
+    }
+}
+
+dependencies {
+    // Cucumber
+    testImplementation "io.cucumber:cucumber-java:${cucumberVersion}"
+    testImplementation "io.cucumber:cucumber-junit-platform-engine:${cucumberVersion}"
+
+    // JUnit Platform
+    testImplementation "org.junit.platform:junit-platform-suite:${junitPlatformVersion}"
+    testImplementation "org.junit.platform:junit-platform-engine:${junitPlatformVersion}"
+
+    // JUnit 5
+    testImplementation "org.junit.jupiter:junit-jupiter:${junitVersion}"
+
+    // Logging
+    testImplementation "org.slf4j:slf4j-simple:${slf4jVersion}"
+}
+
+test {
+    useJUnitPlatform()
+
+    // Controls how Cucumber scenario names appear in test reports and IDE output
+    // "long" - shows the full path: feature file name + scenario name
+    // "short" (default) - shows only the scenario name
+    systemProperty "cucumber.junit-platform.naming-strategy", "long"
+
+    systemProperty "cucumber.plugin", "pretty"
+    systemProperty "cucumber.filter.tags", "not @deprecated and not @ignore"
+}
+
+configurations {
+    // Need this when we want to run scenarios outside of the standard test task
+    // For example, via a custom Gradle task
+    cucumberRuntime {
+        extendsFrom testImplementation
+    }
+}
