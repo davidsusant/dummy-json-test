@@ -65,6 +65,12 @@ test {
 
     systemProperty "cucumber.plugin", "pretty, html:build/reports/cucumber.html, json:build/reports/cucumber.json"
     systemProperty "cucumber.filter.tags", "not @deprecated and not @ignore"
+
+    testLogging {
+        events "passed", "failed", "skipped"
+        showStandardStreams = true
+        exceptionFormat "full"
+    }
 }
 
 configurations {
