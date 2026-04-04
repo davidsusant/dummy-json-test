@@ -23,11 +23,57 @@ public class CommonSteps {
     // --- GET -------------------------------------------
 
     @When("I send a GET request to {string}")
-    public void i_send_a_get_request_to(String endpoint) {
+    public void i_send_a_get_request_to_string(String endpoint) {
         context.storeRequest("GET", endpoint, null);
 
-        Response response = given().spec(RequestSpecs.defaultSpec())
-                                .when().get(endpoint);
+        Response response = given()
+                                .spec(RequestSpecs.defaultSpec())
+                            .when()
+                                .get(endpoint);
+
+        context.setResponse(response);
+    }
+
+    // --- POST ------------------------------------------
+
+    @When("I send a POST request to {string} with body:")
+    public void i_send_a_post_request_to_string_with_body(String endpoint, String body) {
+        context.storeRequest("POST", endpoint, body);
+
+        Response response = given()
+                                .spec(RequestSpecs.defaultSpec())
+                                .body(body)
+                            .when()
+                                .post(endpoint);
+
+        context.setResponse(response);
+    }
+
+    // --- PUT -------------------------------------------
+
+    @When("I send a PUT request to {string} with body:")
+    public void i_send_a_put_request_to_string_with_body(String endpoint, String body) {
+        context.storeRequest("PUT", endpoint, body);
+
+        Response response = given()
+                                .spec(RequestSpecs.defaultSpec())
+                                .body(body)
+                            .when()
+                                .put(endpoint);
+
+        context.setResponse(response);
+    }
+
+    // --- DELETE ----------------------------------------
+
+    @When("I send a DELETE request to {string}")
+    public void i_send_a_delete_request_to_string(String endpoint) {
+        context.storeRequest("DELETE", endpoint, null);
+
+        Response response = given()
+                                .spec(RequestSpecs.defaultSpec())
+                            .when()
+                                .delete(endpoint);
 
         context.setResponse(response);
     }
@@ -35,19 +81,33 @@ public class CommonSteps {
     // --- PARAMETERIZED ASSERTIONS ----------------------
 
     @Then("the response status code should be {int}")
-    public void the_response_status_code_should_be(int expectedStatusCode) {
+    public void the_response_status_code_should_be_int(int expectedStatusCode) {
         assertEquals(expectedStatusCode, context.getResponse().getStatusCode(), 
             "Unexpected status code. Body: " + context.getResponse().asString());
     }
 
     @Then("the response should contain {string} field")
-    public void the_response_should_contain_field(String fieldName) {
+    public void the_response_should_contain_string_field(String fieldName) {
         assertNotNull(context.getResponse().jsonPath().get(fieldName),
             "Expected field '" + fieldName + "' not found in the response");
     }
 
+    @Then("the response {string} field should be equal to {string}")
+    public void the_response_string_field_should_be_equal_to_string(String fieldName, String expectedValue) {
+        String actualValue = context.getResponse().jsonPath().getString(fieldName);
+
+        assertEquals(expectedValue, actualValue);
+    }
+
+    @Then("the response {string} field should be equal to {int}")
+    public void the_response_string_field_should_be_equal_to_int(String fieldName, int expectedValue) {
+        int actualValue = context.getResponse().jsonPath().getInt(fieldName);
+
+        assertEquals(expectedValue, actualValue);
+    }
+
     @Then("the response {string} field should be greater than {int}")
-    public void the_response_field_should_be_greater_than(String fieldName, int minValue) {
+    public void the_response_string_field_should_be_greater_than_int(String fieldName, int minValue) {
         int actual = context.getResponse().jsonPath().getInt(fieldName);
 
         assertTrue(actual > minValue, 
