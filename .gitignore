@@ -4,5 +4,11 @@
 # Ignore Gradle build output directory
 build
 
+# Java compiled files
+bin/
+
 # IDE -- vscode
 .vscode/
+
+# Configuration files
+config.properties
