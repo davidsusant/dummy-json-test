@@ -1,8 +1,10 @@
 package com.dummyjson.stepdefinitions;
 
 import com.dummyjson.specs.RequestSpecs;
+import com.dummyjson.utils.ConfigReader;
 import com.dummyjson.utils.TestContext;
 
+import io.cucumber.java.en.And;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import io.restassured.response.Response;
@@ -38,11 +40,13 @@ public class CommonSteps {
 
     @When("I send a POST request to {string} with body:")
     public void i_send_a_post_request_to_string_with_body(String endpoint, String body) {
-        context.storeRequest("POST", endpoint, body);
+        String resolveBody = ConfigReader.resolveVariable(body);
+        
+        context.storeRequest("POST", endpoint, resolveBody);
 
         Response response = given()
                                 .spec(RequestSpecs.defaultSpec())
-                                .body(body)
+                                .body(resolveBody)
                             .when()
                                 .post(endpoint);
 
@@ -94,9 +98,10 @@ public class CommonSteps {
 
     @Then("the response {string} field should be equal to {string}")
     public void the_response_string_field_should_be_equal_to_string(String fieldName, String expectedValue) {
+        String resolveExpectedValue = ConfigReader.resolveVariable(expectedValue);
         String actualValue = context.getResponse().jsonPath().getString(fieldName);
 
-        assertEquals(expectedValue, actualValue);
+        assertEquals(resolveExpectedValue, actualValue);
     }
 
     @Then("the response {string} field should be equal to {int}")
@@ -113,5 +118,28 @@ public class CommonSteps {
         assertTrue(actual > minValue, 
             "Expected '" + fieldName + "' > " + minValue + " but was " + actual
         );
+    }
+
+    // --- STORE RESPONSE INTO CONTEXT -------------------
+
+    @And("I store {string} from the response")
+    public void i_store_string_from_the_response(String fieldName) {
+        Object value = context.getResponse().jsonPath().get(fieldName);
+
+        assertNotNull(value, 
+            "Failed to store '" + fieldName + "': Field not found in response"
+        );
+
+        String stringValue = value.toString();
+
+        context.set(fieldName, stringValue);
+
+        // Set specific context for auth values
+        // Could gain benefit from this concept for better execution speed
+        if ("accessToken".equals(fieldName)) {
+            context.setAccessToken(stringValue);
+        } else if ("refreshToken".equals(fieldName)) {
+            context.setRefreshToken(stringValue);
+        }
     }
 }

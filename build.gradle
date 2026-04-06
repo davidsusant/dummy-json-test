@@ -10,6 +10,7 @@ ext {
     junitVersion = '5.10.2'
     junitPlatformVersion = '1.10.2'
     restAssuredVersion = '5.4.0'
+    hamcrestVersion = '2.2'
     slf4jVersion = '2.0.12'
 }
 
@@ -51,6 +52,9 @@ dependencies {
     // Rest-assured
     testImplementation "io.rest-assured:rest-assured:${restAssuredVersion}"
 
+    // Hamcrest
+    testImplementation "org.hamcrest:hamcrest:${hamcrestVersion}"
+
     // Logging
     testImplementation "org.slf4j:slf4j-simple:${slf4jVersion}"
 }
@@ -62,6 +66,12 @@ test {
     // "long" - shows the full path: feature file name + scenario name
     // "short" (default) - shows only the scenario name
     systemProperty "cucumber.junit-platform.naming-strategy", "long"
+
+    // Pass this parameter to Gradle command: -Denvironment=staging|production
+    // so it can be read by ConfigReader to decide which config.properties file will be used
+    // Example usage:
+    //  ./gradlew clean test -Denvironment=staging --> this will run test using staging environment (CI) and config.staging.properties (local)
+    systemProperty "environment", System.getProperty("environment", "staging")
 
     systemProperty "cucumber.plugin", "pretty, html:build/reports/cucumber.html, json:build/reports/cucumber.json"
     systemProperty "cucumber.filter.tags", "not @deprecated and not @ignore"

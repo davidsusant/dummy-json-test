@@ -26,4 +26,13 @@ public class RequestSpecs {
                     .log(LogDetail.ALL)
                     .build();
     }
+
+    public static RequestSpecification authSpec(String token) {
+        return new RequestSpecBuilder()
+                    .setBaseUri(ConfigReader.getBaseUrl())
+                    .setContentType(ContentType.JSON)
+                    .setAccept(ContentType.JSON)
+                    .addHeader("Authorization", "Bearer " + token)
+                    .build();
+    }
 }

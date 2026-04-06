@@ -1,5 +1,6 @@
 package com.dummyjson.hooks;
 
+import com.dummyjson.utils.ConfigReader;
 import com.dummyjson.utils.TestContext;
 
 import io.cucumber.java.After;
@@ -16,6 +17,7 @@ public class Hooks {
 
     @Before
     public void beforeScenario(Scenario scenario) {
+        System.out.println("ENVIRONMENT: " + ConfigReader.getEnvironment());
         System.out.println("STARTING: " + scenario.getName());
         System.out.println("Tags: " + scenario.getSourceTagNames());
     }
