@@ -5,6 +5,7 @@ import java.util.Map;
 
 import io.restassured.response.Response;
 
+
 /**
  * TestContext is like an on-the-fly object that can share informations between step definitions
  * The informations inject using PicoContainer
@@ -95,5 +96,8 @@ public class TestContext {
         this.lastRequestMethod = null;
         this.lastRequestEndpoint = null;
         this.lastRequestBody = null;
+        this.accessToken = null;
+        this.refreshToken = null;
+        this.scenarioData.clear();
     }
 }

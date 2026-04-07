@@ -58,7 +58,7 @@ public class Hooks {
             int statusCode = context.getResponse().getStatusCode();
 
             failureLog.append("Status code: ").append(statusCode).append("\n");
-            failureLog.append("Response body:\n").append(responseBody).append("\n|");
+            failureLog.append("Response body:\n").append(responseBody).append("\n");
 
             // Attach response to Cucumber report
             scenario.attach(responseBody, "application/json", "API Response");
