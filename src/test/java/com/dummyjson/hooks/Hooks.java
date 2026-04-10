@@ -6,6 +6,7 @@ import com.dummyjson.utils.TestContext;
 import io.cucumber.java.After;
 import io.cucumber.java.Before;
 import io.cucumber.java.Scenario;
+import io.qameta.allure.Allure;
 
 public class Hooks {
     
@@ -17,15 +18,23 @@ public class Hooks {
 
     @Before
     public void beforeScenario(Scenario scenario) {
-        System.out.println("ENVIRONMENT: " + ConfigReader.getEnvironment());
+        String environment = ConfigReader.getEnvironment();
+
+        Allure.parameter("Environment", environment);
+
+        System.out.println("ENVIRONMENT: " + environment);
         System.out.println("STARTING: " + scenario.getName());
         System.out.println("Tags: " + scenario.getSourceTagNames());
     }
 
     @After
     public void afterScenario(Scenario scenario) {
+        // Always attach the last response to Allure for traceability
+        attachResponseToAllure();
+
         // Log the failure for easier debug
         if (scenario.isFailed()) {
+            attachRequestToAllure();
             logFailureDetails(scenario);
         }
 
@@ -34,6 +43,8 @@ public class Hooks {
         // Reset TestContext
         context.resetContext();
     }
+
+    // --- Private Methods -----------------------------------------------
 
     private void logFailureDetails(Scenario scenario) {
         StringBuilder failureLog = new StringBuilder();
@@ -65,5 +76,28 @@ public class Hooks {
         }
 
         System.err.println(failureLog);
+    }
+
+    private void attachRequestToAllure() {
+        if (context.getLastRequestMethod() != null) {
+            StringBuilder requestInfo = new StringBuilder();
+            requestInfo.append(context.getLastRequestMethod())
+                            .append(" ").append(context.getLastRequestEndpoint());
+
+            if (context.getLastRequestBody() != null) {
+                requestInfo.append("\n\n").append(context.getLastRequestBody());
+            }
+
+            Allure.attachment("Request", requestInfo.toString());
+        }
+    }
+
+    private void attachResponseToAllure() {
+        if (context.getResponse() != null) {
+            String responseBody = context.getResponse().asPrettyString();
+            int statusCode = context.getResponse().getStatusCode();
+
+            Allure.attachment("Response (Status: " + statusCode + ")", responseBody);
+        }
     }
 }
