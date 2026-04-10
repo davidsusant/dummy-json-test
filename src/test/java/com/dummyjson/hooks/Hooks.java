@@ -1,5 +1,9 @@
 package com.dummyjson.hooks;
 
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.util.Properties;
+
 import com.dummyjson.utils.ConfigReader;
 import com.dummyjson.utils.TestContext;
 
@@ -11,12 +15,22 @@ import io.qameta.allure.Allure;
 public class Hooks {
     
     private final TestContext context;
+    private static boolean environmentWritten = false; // as flag to block writting environment.properties on every scenario
 
     public Hooks(TestContext context) {
         this.context = context;
     }
 
-    @Before
+    @Before(order = 0)
+    public void setupAllureEnvironment() {
+        // Write environment.properties to be consumed by Allure widget once per test run (not per scenario)
+        if (!environmentWritten) {
+            writeAllureEnvironment();
+            environmentWritten = true;
+        }
+    }
+
+    @Before (order = 1)
     public void beforeScenario(Scenario scenario) {
         String environment = ConfigReader.getEnvironment();
 
@@ -98,6 +112,25 @@ public class Hooks {
             int statusCode = context.getResponse().getStatusCode();
 
             Allure.attachment("Response (Status: " + statusCode + ")", responseBody);
+        }
+    }
+
+    private void writeAllureEnvironment() {
+        Properties envProps = new Properties();
+
+        envProps.setProperty("Environment", ConfigReader.getEnvironment());
+        envProps.setProperty("Base URL", ConfigReader.getBaseUrl());
+        envProps.setProperty("Java Version", System.getProperty("java.version"));
+        envProps.setProperty("OS", System.getProperty("os.name") + " " + System.getProperty("os.version"));
+
+        try {
+            String resultsDir = "build/allure-results";
+            new java.io.File(resultsDir).mkdirs();
+            try (FileOutputStream out = new FileOutputStream(resultsDir + "/environment.properties")) {
+                envProps.store(out, null);
+            }
+        } catch (IOException e) {
+            System.out.println("[Hooks] Warning: could not write Allure environment.properties - " + e.getMessage());
         }
     }
 }

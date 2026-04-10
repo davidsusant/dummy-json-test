@@ -70,6 +70,7 @@ allure {
     adapter {
         allureJavaVersion.set(allureVersion)
         aspectjWeaver.set(true)
+        categoriesFile.set(layout.projectDirectory.file("src/test/resource/allure/categories.json"))
 
         frameworks {
             cucumberJvm {

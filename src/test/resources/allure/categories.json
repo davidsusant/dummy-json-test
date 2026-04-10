@@ -1,0 +1,37 @@
+[
+  {
+    "name": "Assertion Failure",
+    "description": "Test assertions that did not pass",
+    "matchedStatuses": ["failed"],
+    "messageRegex": ".*expected.*|.*Expected.*|.*AssertionError.*"
+  },
+  {
+    "name": "API Connection Errors",
+    "description": "Could not reach the API endpoint",
+    "matchedStatuses": ["broken"],
+    "messageRegex": ".*Connection refused.*|.*UnknownHostException.*|.*timeout.*|.*SocketException.*"
+  },
+  {
+    "name": "Authentication Errors",
+    "description": "Login or token-related failures",
+    "matchedStatuses": ["failed", "broken"],
+    "messageRegex": ".*401.*|.*403.*|.*accessToken.*|.*Unauthorized.*"
+  },
+  {
+    "name": "Configuration Errors",
+    "description": "Missing config keys or environment setup issues",
+    "matchedStatuses": ["broken"],
+    "messageRegex": ".*Config key.*not found.*|.*config\\..*\\.properties.*|.*environment.*"
+  },
+  {
+    "name": "Not Found Errors",
+    "description": "Requested resource does not exist",
+    "matchedStatuses": ["failed"],
+    "messageRegex": ".*404.*|.*not found.*"
+  },
+  {
+    "name": "Unexpected Errors",
+    "description": "Unclassified test infrastructure failures",
+    "matchedStatuses": ["broken"]
+  }
+]
