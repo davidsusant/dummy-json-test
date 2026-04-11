@@ -1,3 +1,4 @@
+@users
 Feature: Users API
 
     Scenario: Get all users

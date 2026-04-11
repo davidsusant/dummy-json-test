@@ -1,3 +1,4 @@
+@products
 Feature: Products API
 
     Scenario: Get all products

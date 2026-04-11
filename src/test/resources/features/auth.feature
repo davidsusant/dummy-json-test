@@ -1,3 +1,4 @@
+@auth
 Feature: Auth API
 
     Scenario: Login with valid credentials
