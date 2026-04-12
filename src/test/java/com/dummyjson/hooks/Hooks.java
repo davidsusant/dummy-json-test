@@ -3,6 +3,7 @@ package com.dummyjson.hooks;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.Properties;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import com.dummyjson.utils.ConfigReader;
 import com.dummyjson.utils.TestContext;
@@ -15,7 +16,9 @@ import io.qameta.allure.Allure;
 public class Hooks {
     
     private final TestContext context;
-    private static boolean environmentWritten = false; // as flag to block writting environment.properties on every scenario
+
+    // Thread-safe flag --> means that envrionment.properties written once across all threads
+    private static final AtomicBoolean environmentWritten = new AtomicBoolean(false); // as flag to block writting environment.properties on every scenario
 
     public Hooks(TestContext context) {
         this.context = context;
@@ -23,22 +26,28 @@ public class Hooks {
 
     @Before(order = 0)
     public void setupAllureEnvironment() {
-        // Write environment.properties to be consumed by Allure widget once per test run (not per scenario)
-        if (!environmentWritten) {
+        // Write environment.properties to be consumed by Allure widget 
+        // Once per test run (not per scenario)
+        // Use compareAndSet so the first thread wins
+        if (environmentWritten.compareAndSet(false, true)) {
             writeAllureEnvironment();
-            environmentWritten = true;
         }
     }
 
     @Before (order = 1)
     public void beforeScenario(Scenario scenario) {
-        String environment = ConfigReader.getEnvironment();
+        Allure.parameter("Environment", ConfigReader.getEnvironment());
 
-        Allure.parameter("Environment", environment);
-
-        System.out.println("ENVIRONMENT: " + environment);
-        System.out.println("STARTING: " + scenario.getName());
-        System.out.println("Tags: " + scenario.getSourceTagNames());
+        logSynchronized(String.format(
+            "Environment: %s%n"
+            + "STARTING: %s%n"
+            + "Tags: %s%n"
+            + "Thread: %s%n",
+            ConfigReader.getEnvironment(),
+            scenario.getName(),
+            scenario.getSourceTagNames(),
+            Thread.currentThread().getName()
+        ));
     }
 
     @After
@@ -63,7 +72,8 @@ public class Hooks {
     private void logFailureDetails(Scenario scenario) {
         StringBuilder failureLog = new StringBuilder();
         
-        failureLog.append("FAILED: ").append(scenario.getName()).append("\n");
+        failureLog.append("FAILED: ").append(scenario.getName())
+                    .append(" [").append(Thread.currentThread().getName()).append("]\n");
 
         // Look to the what was sent before it return an error (request tracking)
         if (context.getLastRequestMethod() != null) {
@@ -89,7 +99,7 @@ public class Hooks {
             scenario.attach(responseBody, "application/json", "API Response");
         }
 
-        System.err.println(failureLog);
+        logSynchronized(failureLog.toString());
     }
 
     private void attachRequestToAllure() {
@@ -115,6 +125,10 @@ public class Hooks {
         }
     }
 
+    /**
+     * Writes environment.properties into allure-results directory
+     * Called once per test run via AtomicBoolean guard
+     */
     private void writeAllureEnvironment() {
         Properties envProps = new Properties();
 
@@ -122,6 +136,7 @@ public class Hooks {
         envProps.setProperty("Base URL", ConfigReader.getBaseUrl());
         envProps.setProperty("Java Version", System.getProperty("java.version"));
         envProps.setProperty("OS", System.getProperty("os.name") + " " + System.getProperty("os.version"));
+        envProps.setProperty("Parallel Threads", System.getProperty("cucumber.execution.parallel.config.fixed.parallelism", "4"));
 
         try {
             String resultsDir = "build/allure-results";
@@ -132,5 +147,10 @@ public class Hooks {
         } catch (IOException e) {
             System.out.println("[Hooks] Warning: could not write Allure environment.properties - " + e.getMessage());
         }
+    }
+
+    // Synchronized console output to prevent overlapping log lines from different threads
+    private static synchronized void logSynchronized(String message) {
+        System.out.println(message);
     }
 }

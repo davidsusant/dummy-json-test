@@ -97,6 +97,14 @@ test {
     //  ./gradlew clean test -Denvironment=staging --> this will run test using staging environment (CI) and config.staging.properties (local)
     systemProperty "environment", System.getProperty("environment", "staging")
 
+    // Use this for Cucumber parallel execution
+    // Cucumber manages its own pool internally
+    // Configured in cucumber.properties, so it keep a single JVM fork
+    // Override thread count via: -Dparallel.threads=8
+    def threads = System.getProperty("parallel.threads", "4")
+    systemProperty "cucumber.execution.parallel.config.fixed.parallelism", threads
+    systemProperty "cucumber.execution.parallel.config.fixed.max-pool-size", threads
+
     systemProperty "cucumber.plugin", "pretty, html:build/reports/cucumber.html, json:build/reports/cucumber.json, io.qameta.allure.cucumber7jvm.AllureCucumber7Jvm"
     systemProperty "cucumber.filter.tags", "not @deprecated and not @ignore"
 
